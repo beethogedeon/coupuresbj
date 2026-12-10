@@ -1,35 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Thème principal de l'application coupure.bj.
+///
+/// Reprend les trois couleurs officielles du logo :
+/// - Vert forêt (`#37855E`) pour la structure et l'identité
+/// - Vert menthe (`#75D481`) pour les boutons d'action (CTA)
+/// - Rouge alerte (`#E63946`) pour les coupures actives et l'interrupteur
 abstract final class AppTheme {
-  static const String fontFamily = 'Syne';
+  static const String fontFamily = 'DMSans';
 
-  static const Color navy = Color(0xFF0F2740);
-  static const Color yellow = Color(0xFFF5B700);
-  static const Color red = Color(0xFFE63946);
+  // Couleurs officielles de la charte coupure.bj
+  static const Color forestGreen = Color(0xFF37855E);
+  static const Color mintGreen = Color(0xFF75D481);
+  static const Color alertRed = Color(0xFFE63946);
+  static const Color inkBlack = Color(0xFF0B1F14);
 
-  static const Color surface = Color(0xFFF3F6F9);
-  static const Color line = Color(0xFFDDE5ED);
-  static const Color slate = Color(0xFF44586D);
-  static const Color ash = Color(0xFF7C8FA3);
-  static const Color resolved = Color(0xFF15803D);
+  // Couleurs neutres et sémantiques (clair)
+  static const Color surface = Color(0xFFF3F8F4);
+  static const Color line = Color(0xFFD9E6DC);
+  static const Color slate = Color(0xFF425C4D);
+  static const Color ash = Color(0xFF7A9484);
 
-  static const Color darkBackground = Color(0xFF0B1929);
-  static const Color darkSurface = Color(0xFF12263C);
-  static const Color darkLine = Color(0xFF233B54);
+  // Couleurs neutres (sombre)
+  static const Color darkBackground = Color(0xFF0C1A12);
+  static const Color darkSurface = Color(0xFF14291D);
+  static const Color darkLine = Color(0xFF234230);
 
+  /// Thème clair par défaut.
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
-      primary: navy,
+      primary: forestGreen,
       onPrimary: Colors.white,
-      secondary: yellow,
-      onSecondary: navy,
-      tertiary: red,
+      secondary: mintGreen,
+      onSecondary: Colors.black,
+      tertiary: alertRed,
       onTertiary: Colors.white,
-      error: red,
+      error: alertRed,
       onError: Colors.white,
       surface: Colors.white,
-      onSurface: navy,
+      onSurface: inkBlack,
       onSurfaceVariant: slate,
       surfaceContainerHighest: surface,
       outline: line,
@@ -43,7 +53,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: surface,
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
-        foregroundColor: navy,
+        foregroundColor: forestGreen,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -59,8 +69,8 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: yellow,
-          foregroundColor: navy,
+          backgroundColor: mintGreen,
+          foregroundColor: Colors.black,
           elevation: 0,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
@@ -75,8 +85,8 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: yellow,
-          foregroundColor: navy,
+          backgroundColor: mintGreen,
+          foregroundColor: Colors.black,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 14,
@@ -90,7 +100,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: navy,
+          foregroundColor: forestGreen,
           side: const BorderSide(color: line),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
@@ -104,16 +114,16 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: yellow,
-        foregroundColor: navy,
+        backgroundColor: mintGreen,
+        foregroundColor: Colors.black,
         elevation: 3,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
-        indicatorColor: navy.withValues(alpha: 0.1),
+        indicatorColor: forestGreen.withValues(alpha: 0.12),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
-          return IconThemeData(color: isSelected ? navy : ash);
+          return IconThemeData(color: isSelected ? forestGreen : ash);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
@@ -121,7 +131,7 @@ abstract final class AppTheme {
             fontFamily: fontFamily,
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? navy : ash,
+            color: isSelected ? forestGreen : ash,
           );
         }),
       ),
@@ -138,7 +148,7 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: navy, width: 1.5),
+          borderSide: const BorderSide(color: forestGreen, width: 1.5),
         ),
       ),
       dividerTheme: const DividerThemeData(
@@ -148,21 +158,22 @@ abstract final class AppTheme {
     );
   }
 
+  /// Thème sombre cohérent avec les couleurs coupure.bj.
   static ThemeData get darkTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: yellow,
-      onPrimary: navy,
-      secondary: yellow,
-      onSecondary: navy,
-      tertiary: red,
+      primary: mintGreen,
+      onPrimary: Colors.black,
+      secondary: forestGreen,
+      onSecondary: Colors.white,
+      tertiary: alertRed,
       onTertiary: Colors.white,
-      error: red,
+      error: alertRed,
       onError: Colors.white,
       surface: darkSurface,
       onSurface: Colors.white,
-      onSurfaceVariant: Color(0xFFA6B8CA),
-      surfaceContainerHighest: Color(0xFF1A2B3E),
+      onSurfaceVariant: Color(0xFFA7C2B1),
+      surfaceContainerHighest: Color(0xFF1A3525),
       outline: darkLine,
       outlineVariant: darkLine,
     );
@@ -190,8 +201,8 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: yellow,
-          foregroundColor: navy,
+          backgroundColor: mintGreen,
+          foregroundColor: Colors.black,
           elevation: 0,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
@@ -206,8 +217,8 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: yellow,
-          foregroundColor: navy,
+          backgroundColor: mintGreen,
+          foregroundColor: Colors.black,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 14,
@@ -220,8 +231,8 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: yellow,
-        foregroundColor: navy,
+        backgroundColor: mintGreen,
+        foregroundColor: Colors.black,
         elevation: 3,
       ),
       dividerTheme: const DividerThemeData(

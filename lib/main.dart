@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 import 'views/home_view.dart';
@@ -19,7 +20,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       home: const HomeView(),
     );
   }

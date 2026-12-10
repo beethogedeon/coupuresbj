@@ -69,12 +69,13 @@ flutter:
     - assets/images/
     - assets/fonts/
   fonts:
-    - family: Syne
+    - family: DMSans
       fonts:
-        - asset: assets/fonts/Syne-Regular.ttf
-        - asset: assets/fonts/Syne-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Syne-Bold.ttf
+        - asset: assets/fonts/DMSans-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/DMSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-Bold.ttf
           weight: 700
   # To add assets to your application, add an assets section, like this:
   # assets:

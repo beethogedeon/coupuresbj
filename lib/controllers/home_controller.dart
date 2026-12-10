@@ -2,7 +2,7 @@ import 'package:flutter_reactive/flutter_reactive.dart';
 import '../stores/home_store.dart';
 
 class HomeController {
-  final HomeStore store = HomeStore().dep;
+  final HomeStore store = HomeStore();
 
   int get counterValue => store.counter.value;
   Reactive<int> get counter => store.counter;

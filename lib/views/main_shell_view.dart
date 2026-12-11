@@ -1,3 +1,4 @@
+import 'package:coupurebj/widgets/svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Coquille principale de l'application avec la barre de navigation inférieure.
@@ -47,7 +48,7 @@ class _MainShellViewState extends State<MainShellView> {
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.map_outlined),
+            icon: Svg('map_tab'),
             selectedIcon: Icon(Icons.map),
             label: 'Carte',
           ),

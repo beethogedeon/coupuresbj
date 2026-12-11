@@ -39,6 +39,7 @@ dependencies:
   flutter_reactive: ^2.0.0
   flutter_extended: ^0.0.6
   flutter_animate: ^4.5.2
+  flutter_svg: ^2.5.1
 
 dependency_overrides:
   shared_preferences_foundation: 2.5.7
@@ -68,6 +69,7 @@ flutter:
   assets:
     - assets/images/
     - assets/fonts/
+    - assets/svg/
   fonts:
     - family: DMSans
       fonts:

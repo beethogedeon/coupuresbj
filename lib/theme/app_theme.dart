@@ -1,32 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Thème principal de l'application coupure.bj.
-///
-/// Reprend les trois couleurs officielles du logo :
-/// - Vert forêt (`#37855E`) pour la structure et l'identité
-/// - Vert menthe (`#75D481`) pour les boutons d'action (CTA)
-/// - Rouge alerte (`#E63946`) pour les coupures actives et l'interrupteur
 abstract final class AppTheme {
   static const String fontFamily = 'DMSans';
 
-  // Couleurs officielles de la charte coupure.bj
   static const Color forestGreen = Color(0xFF37855E);
   static const Color mintGreen = Color(0xFF75D481);
   static const Color alertRed = Color(0xFFE63946);
   static const Color inkBlack = Color(0xFF0B1F14);
 
-  // Couleurs neutres et sémantiques (clair)
-  static const Color surface = Color(0xFFF3F8F4);
+  static const Color surface = Color.fromARGB(255, 255, 255, 255);
   static const Color line = Color(0xFFD9E6DC);
   static const Color slate = Color(0xFF425C4D);
   static const Color ash = Color(0xFF7A9484);
 
-  // Couleurs neutres (sombre)
   static const Color darkBackground = Color(0xFF0C1A12);
   static const Color darkSurface = Color(0xFF14291D);
   static const Color darkLine = Color(0xFF234230);
 
-  /// Thème clair par défaut.
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
@@ -114,9 +104,9 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: mintGreen,
-        foregroundColor: Colors.black,
-        elevation: 3,
+        backgroundColor: alertRed,
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
@@ -151,14 +141,10 @@ abstract final class AppTheme {
           borderSide: const BorderSide(color: forestGreen, width: 1.5),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: line,
-        thickness: 1,
-      ),
+      dividerTheme: const DividerThemeData(color: line, thickness: 1),
     );
   }
 
-  /// Thème sombre cohérent avec les couleurs coupure.bj.
   static ThemeData get darkTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.dark,
@@ -235,10 +221,7 @@ abstract final class AppTheme {
         foregroundColor: Colors.black,
         elevation: 3,
       ),
-      dividerTheme: const DividerThemeData(
-        color: darkLine,
-        thickness: 1,
-      ),
+      dividerTheme: const DividerThemeData(color: darkLine, thickness: 1),
     );
   }
 }

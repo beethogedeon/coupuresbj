@@ -68,5 +68,7 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Coupure BJ utilise votre position pour centrer la carte et détecter votre zone.</string>
 	</dict>
 </plist>

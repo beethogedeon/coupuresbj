@@ -42,6 +42,9 @@ dependencies:
   flutter_svg: ^2.5.1
   flutter_autoscaler: ^0.0.3
   fast_animate: ^0.0.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  geolocator: ^14.2.0
 
 dependency_overrides:
   shared_preferences_foundation: 2.5.7

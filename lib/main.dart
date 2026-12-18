@@ -1,4 +1,6 @@
 import 'package:coupurebj/barrel.dart';
+import 'package:coupurebj/repositories/mock_outage_repository.dart';
+import 'package:coupurebj/repositories/outage_repository.dart';
 import 'package:coupurebj/views/main_shell_view.dart';
 
 import 'services/storage_service.dart';
@@ -7,6 +9,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FastAnimate.init();
   await StorageService.init();
+
+  // Remplacer par ApiOutageRepository() lorsque le backend sera prêt.
+  ReactiveDependency.inject<OutageRepository>(MockOutageRepository());
+
   runApp(const MyApp());
 }
 

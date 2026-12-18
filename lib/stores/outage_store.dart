@@ -3,12 +3,20 @@ import 'package:latlong2/latlong.dart';
 
 import '../models/outage_report.dart';
 import '../models/zone_status.dart';
+import '../repositories/mock_outage_repository.dart';
+import '../repositories/outage_repository.dart';
 import '../services/outage_service.dart';
 
 class OutageStore extends ReactiveDependency {
   static OutageStore get instance => OutageStore().dep;
 
+  OutageRepository get _repository => ReactiveDependency.has<OutageRepository>()
+      ? ReactiveDependency.of<OutageRepository>()
+      : ReactiveDependency.inject<OutageRepository>(MockOutageRepository());
+
   final reports = <OutageReport>[].rxNonStrict;
+  final zones = List<ZoneInfo>.from(OutageService.zones).rxNonStrict;
+  final isLoading = false.rx;
   final currentFilter = OutageFilter.all.rx;
   final currentZone = OutageService.zones.first.name.rx;
   final selectedMarkerId = ReactiveN<int>();
@@ -20,11 +28,31 @@ class OutageStore extends ReactiveDependency {
 
   @override
   void onCreate() {
-    reports.set(OutageService.loadReports());
-    currentZone.set(OutageService.loadCurrentZone());
+    loadInitialData();
   }
 
-  ZoneInfo get currentZoneInfo => OutageService.zoneByName(currentZone.value);
+  Future<void> loadInitialData() async {
+    isLoading.set(true);
+    try {
+      final fetchedZones = await _repository.fetchZones();
+      final fetchedReports = await _repository.fetchReports();
+      final savedZone = await _repository.loadCurrentZone();
+
+      zones.set(fetchedZones);
+      reports.set(fetchedReports);
+      currentZone.set(savedZone);
+    } finally {
+      isLoading.set(false);
+    }
+  }
+
+  ZoneInfo get currentZoneInfo {
+    final list = zones.value;
+    return list.firstWhere(
+      (z) => z.name == currentZone.value,
+      orElse: () => OutageService.zoneByName(currentZone.value),
+    );
+  }
 
   LatLng get activeUserLocation =>
       userLocation.value ?? currentZoneInfo.location;
@@ -79,7 +107,7 @@ class OutageStore extends ReactiveDependency {
 
   List<ZoneStatus> get allZoneStats {
     final list = reports.value;
-    return OutageService.zones.map((zone) {
+    return zones.value.map((zone) {
       final active = list
           .where((r) => r.zone == zone.name && r.isOngoing)
           .toList();

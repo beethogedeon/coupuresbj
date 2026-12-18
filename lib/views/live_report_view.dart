@@ -17,33 +17,18 @@ class _LiveReportViewState extends State<LiveReportView> {
   final _query = ''.rx;
   final _statusFilter = 'all'.rx;
 
-  static const _slides = [
-    CarouselSlide(
-      assetPath: 'assets/images/hero_grid.jpg',
-      tag: 'SBEE • ÉLECTRICITÉ',
-      title: 'Réseau électrique en direct',
-    ),
-    CarouselSlide(
-      assetPath: 'assets/images/hero_soneb_tower.jpg',
-      tag: 'SONEB • EAU',
-      title: 'Distribution et pression eau',
-    ),
-    CarouselSlide(
-      assetPath: 'assets/images/hero_sbee_night.jpg',
-      tag: 'SBEE • GRAND COTONOU',
-      title: 'Suivi des délestages nocturnes',
-    ),
-    CarouselSlide(
-      assetPath: 'assets/images/hero_soneb_tap.jpg',
-      tag: 'SONEB • QUARTIERS',
-      title: 'Signalements rétablissement eau',
-    ),
+  static const _images = [
+    'assets/images/hero_grid.jpg',
+    'assets/images/hero_soneb_tower.jpg',
+    'assets/images/hero_sbee_night.jpg',
+    'assets/images/hero_soneb_tap.jpg',
   ];
 
   @override
   Widget build(BuildContext context) {
     final store = OutageStore.instance;
     final safeTop = context.padding.top;
+    final carouselHeight = 200.sy + safeTop;
 
     return Rxb(() {
       final q = _query.value.trim();
@@ -55,104 +40,165 @@ class _LiveReportViewState extends State<LiveReportView> {
       }).toList();
 
       if (q.isNotEmpty) {
-        results = results.searchText(q, (r) => '${r.zone} ${r.note} ${r.typeLabel}');
+        results = results.searchText(
+          q,
+          (r) => '${r.zone} ${r.note} ${r.typeLabel}',
+        );
       }
 
       return [
-        [
-          'Direct'.styledText(TS.w700.size(22.sf).col(AppTheme.inkBlack)),
-          '${store.ongoingCount} en cours'.styledText(
-            TS.w600.size(12.sf).col(AppTheme.alertRed),
-          ),
-        ].row(mainAxisAlignment: .spaceBetween, crossAxisAlignment: .center),
-        12.autoGap,
-        const AutoImageCarousel(slides: _slides),
-        12.autoGap,
-        TextField(
-          onChanged: _query.set,
-          style: TS.w400.size(13.sf).col(AppTheme.inkBlack),
-          decoration: InputDecoration(
-            hintText: 'Rechercher un quartier...',
-            hintStyle: TS.w400.size(13.sf).col(AppTheme.ash),
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              size: 18.sf,
-              color: AppTheme.ash,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AutoImageCarousel(
+              imagePaths: _images,
+              height: carouselHeight,
             ),
-            filled: true,
-            fillColor: AppTheme.neutralSurface,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 16.sx,
-              vertical: 11.sy,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: 100.autoCircular,
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: 100.autoCircular,
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: 100.autoCircular,
-              borderSide: const BorderSide(color: AppTheme.inkBlack, width: 1.2),
-            ),
-          ),
+            shrink
+                .container(
+                  height: safeTop + 64.sy,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      black.withValues(alpha: 0.48),
+                      black.withValues(alpha: 0.0),
+                    ],
+                  ),
+                )
+                .positioned(top: 0, left: 0, right: 0),
+            shrink
+                .container(
+                  height: 92.sy,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      white.withValues(alpha: 0.0),
+                      white,
+                    ],
+                  ),
+                )
+                .positioned(left: 0, right: 0, bottom: 0),
+            [
+              'Direct'.styledText(TS.w700.size(22.sf).col(white)),
+              '${store.ongoingCount} en cours'
+                  .styledText(TS.w600.size(12.sf).col(white))
+                  .withPadding(horizontal: 11.sx, vertical: 5.sy)
+                  .container(
+                    color: black.withValues(alpha: 0.45),
+                    borderRadius: 100.autoCircular,
+                  ),
+            ]
+                .row(mainAxisAlignment: .spaceBetween, crossAxisAlignment: .center)
+                .positioned(top: safeTop + 12.sy, left: 16.sx, right: 16.sx),
+            [
+              TextField(
+                    onChanged: _query.set,
+                    style: TS.w400.size(13.sf).col(AppTheme.inkBlack),
+                    decoration: InputDecoration(
+                      hintText: 'Rechercher un quartier...',
+                      hintStyle: TS.w400.size(13.sf).col(AppTheme.ash),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 18.sf,
+                        color: AppTheme.ash,
+                      ),
+                      filled: true,
+                      fillColor: white,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.sx,
+                        vertical: 12.sy,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: 100.autoCircular,
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: 100.autoCircular,
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: 100.autoCircular,
+                        borderSide: const BorderSide(
+                          color: AppTheme.inkBlack,
+                          width: 1.2,
+                        ),
+                      ),
+                    ),
+                  )
+                  .container(
+                    borderRadius: 100.autoCircular,
+                    boxShadow: [
+                      BoxShadow(
+                        color: black.withValues(alpha: 0.12),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+              10.autoGap,
+              'Signaler une coupure'
+                  .styledText(TS.w700.size(14.sf).col(white))
+                  .center()
+                  .withPadding(vertical: 14.sy)
+                  .container(
+                    color: AppTheme.alertRed,
+                    borderRadius: 100.autoCircular,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.alertRed.withValues(alpha: 0.28),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  )
+                  .onTap(() => ReportBottomSheet.show(context))
+                  .fastPressable(),
+            ]
+                .column(crossAxisAlignment: .stretch)
+                .positioned(left: 16.sx, right: 16.sx, bottom: -46.sy),
+          ],
         ),
-        12.autoGap,
-        'Signaler une coupure'
-            .styledText(TS.w700.size(14.sf).col(white))
-            .center()
-            .withPadding(vertical: 14.sy)
-            .container(
-              color: AppTheme.alertRed,
-              borderRadius: 100.autoCircular,
-            )
-            .onTap(() => ReportBottomSheet.show(context))
-            .fastPressable(),
-        16.autoGap,
+        62.autoGap,
         [
-          _StatusFilterChip(
-            label: 'Tout',
-            selected: status == 'all',
-            onTap: () => _statusFilter.set('all'),
-          ),
-          _StatusFilterChip(
-            label: 'En cours',
-            selected: status == 'ongoing',
-            onTap: () => _statusFilter.set('ongoing'),
-          ),
-          _StatusFilterChip(
-            label: 'Résolus',
-            selected: status == 'resolved',
-            onTap: () => _statusFilter.set('resolved'),
-          ),
-        ].row(spacing: 8.sx),
-        12.autoGap,
-        if (results.isEmpty)
-          'Aucun signalement.'
-              .styledText(
-                TS.w400.size(12.sf).col(AppTheme.ash),
-                align: TextAlign.center,
-              )
-              .withPadding(vertical: 32.sy)
-        else
-          ...results.map(
-            (item) => _CompactLiveRow(
-              report: item,
-              onTap: () => context.goTo(ReportDetailView(reportId: item.id)),
-            ).withPadding(bottom: 8.sy),
-          ),
-      ]
-          .column(crossAxisAlignment: .stretch)
-          .withPadding(
-            top: safeTop + 14.sy,
-            left: 16.sx,
-            right: 16.sx,
-            bottom: 108.sy,
-          )
-          .scrollable()
-          .container(color: white);
+          [
+            _StatusFilterChip(
+              label: 'Tout',
+              selected: status == 'all',
+              onTap: () => _statusFilter.set('all'),
+            ),
+            _StatusFilterChip(
+              label: 'En cours',
+              selected: status == 'ongoing',
+              onTap: () => _statusFilter.set('ongoing'),
+            ),
+            _StatusFilterChip(
+              label: 'Résolus',
+              selected: status == 'resolved',
+              onTap: () => _statusFilter.set('resolved'),
+            ),
+          ].row(spacing: 8.sx),
+          12.autoGap,
+          if (results.isEmpty)
+            'Aucun signalement.'
+                .styledText(
+                  TS.w400.size(12.sf).col(AppTheme.ash),
+                  align: TextAlign.center,
+                )
+                .withPadding(vertical: 32.sy)
+          else
+            ...results.map(
+              (item) => _CompactLiveRow(
+                report: item,
+                onTap: () => context.goTo(ReportDetailView(reportId: item.id)),
+              ).withPadding(bottom: 8.sy),
+            ),
+        ].column(crossAxisAlignment: .stretch).withPadding(
+          horizontal: 16.sx,
+          bottom: 108.sy,
+        ),
+      ].column(crossAxisAlignment: .stretch).scrollable().container(color: white);
     });
   }
 }

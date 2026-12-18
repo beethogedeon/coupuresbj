@@ -1,12 +1,11 @@
+import 'package:coupurebj/barrel.dart';
 import 'package:coupurebj/views/main_shell_view.dart';
-import 'package:flutter_autoscaler/flutter_autoscaler.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'services/storage_service.dart';
-import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FastAnimate.init();
   await StorageService.init();
   runApp(const MyApp());
 }

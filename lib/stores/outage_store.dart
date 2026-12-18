@@ -41,10 +41,20 @@ class OutageStore extends ReactiveDependency {
 
   List<OutageReport> get sortedFilteredReports {
     final list = List<OutageReport>.from(filteredReports);
-    if (currentSort.value == OutageSort.status) {
-      list.sort((a, b) => (a.isOngoing ? 0 : 1).compareTo(b.isOngoing ? 0 : 1));
+    switch (currentSort.value) {
+      case OutageSort.recency:
+        return list;
+      case OutageSort.confirmations:
+        list.sort((a, b) => b.confirmations.compareTo(a.confirmations));
+        return list;
+      case OutageSort.status:
+        list.sort((a, b) {
+          final statusCmp = (a.isOngoing ? 0 : 1).compareTo(b.isOngoing ? 0 : 1);
+          if (statusCmp != 0) return statusCmp;
+          return b.confirmations.compareTo(a.confirmations);
+        });
+        return list;
     }
-    return list;
   }
 
   int get ongoingCount => reports.value.where((r) => r.isOngoing).length;

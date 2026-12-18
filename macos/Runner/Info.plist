@@ -28,5 +28,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Coupure BJ utilise votre position pour centrer la carte sur votre zone.</string>
 </dict>
 </plist>

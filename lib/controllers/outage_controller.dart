@@ -21,9 +21,11 @@ class OutageController extends ReactiveDependency {
   }
 
   void toggleSort() {
-    final next = _store.currentSort.value == OutageSort.recency
-        ? OutageSort.status
-        : OutageSort.recency;
+    final next = switch (_store.currentSort.value) {
+      OutageSort.recency => OutageSort.confirmations,
+      OutageSort.confirmations => OutageSort.status,
+      OutageSort.status => OutageSort.recency,
+    };
     _store.currentSort.set(next);
   }
 
@@ -48,7 +50,7 @@ class OutageController extends ReactiveDependency {
     await OutageService.saveCurrentZone(zoneName);
     final info = OutageService.zoneByName(zoneName);
     _store.mapFocusTarget.set(info.location);
-    _alerts.showToast('Zone mise à jour : $zoneName');
+    _alerts.showInfo('Zone mise à jour : $zoneName');
   }
 
   Future<void> locateUser({bool updateZone = false, bool silent = false}) async {
@@ -68,16 +70,16 @@ class OutageController extends ReactiveDependency {
         _store.currentZone.set(nearest.name);
         await OutageService.saveCurrentZone(nearest.name);
         if (!silent) {
-          _alerts.showToast('Position détectée : ${nearest.name}');
+          _alerts.showSuccess('Position détectée : ${nearest.name}');
         }
       } else if (!silent) {
-        _alerts.showToast('Centré sur votre position GPS');
+        _alerts.showSuccess('Centré sur votre position GPS');
       }
     } else {
       _store.mapFocusTarget.set(_store.currentZoneInfo.location);
       if (!silent) {
-        _alerts.showToast(
-          result.error ?? 'Centré sur ${_store.currentZone.value}',
+        _alerts.showError(
+          result.error ?? 'Impossible de récupérer votre position.',
         );
       }
     }
@@ -106,7 +108,7 @@ class OutageController extends ReactiveDependency {
         disputedByMe: false,
         disputes: item.disputedByMe ? max(0, item.disputes - 1) : item.disputes,
       );
-      _alerts.showToast('Merci ! Votre confirmation aide le quartier.');
+      _alerts.showSuccess('Merci ! Votre confirmation aide le quartier.');
     }
 
     _store.reports.set(list);
@@ -133,7 +135,7 @@ class OutageController extends ReactiveDependency {
             ? max(1, item.confirmations - 1)
             : item.confirmations,
       );
-      _alerts.showToast('Merci ! Votre retour aide à suivre le rétablissement.');
+      _alerts.showInfo('Merci ! Votre retour aide à suivre le rétablissement.');
     }
 
     _store.reports.set(list);
@@ -149,7 +151,7 @@ class OutageController extends ReactiveDependency {
     list[index] = item.copyWith(status: OutageStatus.resolved);
     _store.reports.set(list);
     OutageService.saveReports(list);
-    _alerts.showToast('${item.restoredWord} — signalement résolu.');
+    _alerts.showSuccess('${item.restoredWord} — signalement résolu.');
   }
 
   void reopenReport(int id) {
@@ -161,11 +163,11 @@ class OutageController extends ReactiveDependency {
     list[index] = item.copyWith(status: OutageStatus.ongoing);
     _store.reports.set(list);
     OutageService.saveReports(list);
-    _alerts.showToast('Signalement réouvert : coupure en cours.');
+    _alerts.showInfo('Signalement réouvert : coupure en cours.');
   }
 
   void keepOngoing() {
-    _alerts.showToast('Statut maintenu : coupure toujours en cours.');
+    _alerts.showInfo('Statut maintenu : coupure toujours en cours.');
   }
 
   OutageReport addReport({
@@ -205,7 +207,7 @@ class OutageController extends ReactiveDependency {
     _store.selectedMarkerId.set(report.id);
     _store.mapFocusTarget.set(report.location);
     OutageService.saveReports(list);
-    _alerts.showToast('Signalement publié en direct sur la carte.');
+    _alerts.showSuccess('Signalement publié en direct sur la carte.');
     return report;
   }
 }

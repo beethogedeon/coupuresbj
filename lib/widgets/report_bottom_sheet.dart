@@ -6,14 +6,28 @@ import 'package:coupurebj/stores/outage_store.dart';
 import 'package:coupurebj/widgets/app_bottom_sheet.dart';
 
 class ReportBottomSheet extends StatefulWidget {
-  const ReportBottomSheet({super.key});
+  final OutageType initialType;
+  final String? initialNote;
 
-  static Future<void> show(BuildContext context) {
+  const ReportBottomSheet({
+    super.key,
+    this.initialType = OutageType.electricite,
+    this.initialNote,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    OutageType initialType = OutageType.electricite,
+    String? initialNote,
+  }) {
     return AppBottomSheet.show<void>(
       context,
       title: 'Signaler une coupure',
-      subtitle: 'Aidez vos voisins à savoir ce qui se passe',
-      child: const ReportBottomSheet(),
+      subtitle: 'Informez vos voisins en temps réel',
+      child: ReportBottomSheet(
+        initialType: initialType,
+        initialNote: initialNote,
+      ),
     );
   }
 
@@ -22,9 +36,11 @@ class ReportBottomSheet extends StatefulWidget {
 }
 
 class _ReportBottomSheetState extends State<ReportBottomSheet> {
-  final _selectedType = OutageType.electricite.rx;
+  late final _selectedType = widget.initialType.rx;
   late final _selectedZone = OutageStore.instance.currentZone.value.rx;
-  final _noteController = TextEditingController();
+  late final _noteController = TextEditingController(
+    text: widget.initialNote ?? '',
+  );
 
   @override
   void dispose() {
@@ -47,21 +63,19 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
 
     return [
       "Qu'est-ce qui est coupé ?".styledText(
-        TS.w500.size(12.sf).col(AppTheme.slate),
+        TS.w600.size(12.sf).col(AppTheme.slate),
       ),
-      8.autoGap,
+      10.autoGap,
       Rxb(() {
         final type = _selectedType.value;
         return [
-          _TypeOptionCard(
-            icon: 'bolt',
+          _TypeOption(
             title: 'Électricité',
             subtitle: 'SBEE',
             selected: type == OutageType.electricite,
             onTap: () => _selectedType.set(OutageType.electricite),
           ).expanded(),
-          _TypeOptionCard(
-            icon: 'droplet',
+          _TypeOption(
             title: 'Eau',
             subtitle: 'SONEB',
             selected: type == OutageType.eau,
@@ -71,19 +85,19 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
       }),
       16.autoGap,
       'Quartier / Zone précise'.styledText(
-        TS.w500.size(12.sf).col(AppTheme.slate),
+        TS.w600.size(12.sf).col(AppTheme.slate),
       ),
-      6.autoGap,
+      8.autoGap,
       Rxb(() {
         final selected = _selectedZone.value;
         return DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: selected,
             isExpanded: true,
-            borderRadius: 14.autoCircular,
+            borderRadius: 20.autoCircular,
             dropdownColor: white,
             icon: Svg('chevron_down', size: 16.sf, color: AppTheme.ash),
-            style: TS.w500.size(13.sf).col(AppTheme.forestGreen),
+            style: TS.w500.size(13.sf).col(AppTheme.inkBlack),
             items: OutageService.zones.map((z) {
               final label = z.name == currentZone
                   ? '${z.name} (Ma position)'
@@ -91,7 +105,7 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
               return DropdownMenuItem<String>(
                 value: z.name,
                 child: label.styledText(
-                  TS.w500.size(13.sf).col(AppTheme.forestGreen),
+                  TS.w500.size(13.sf).col(AppTheme.inkBlack),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -102,17 +116,16 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
             },
           ),
         )
-            .withPadding(horizontal: 14.sx, vertical: 2.sy)
+            .withPadding(horizontal: 16.sx, vertical: 3.sy)
             .container(
-              color: AppTheme.surfaceTint,
-              borderRadius: 12.autoCircular,
-              border: Border.all(color: AppTheme.line),
+              color: AppTheme.neutralSurface,
+              borderRadius: 18.autoCircular,
             );
       }),
       16.autoGap,
       Text.rich(
         TextSpan(
-          style: TS.w500.size(12.sf).col(AppTheme.slate),
+          style: TS.w600.size(12.sf).col(AppTheme.slate),
           children: [
             const TextSpan(text: 'Précision rapide '),
             TextSpan(
@@ -122,48 +135,48 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
           ],
         ),
       ),
-      6.autoGap,
+      8.autoGap,
       TextField(
         controller: _noteController,
         maxLength: 70,
-        style: TS.w400.size(13.sf).col(AppTheme.forestGreen),
+        style: TS.w400.size(13.sf).col(AppTheme.inkBlack),
         decoration: InputDecoration(
           counterText: '',
-          hintText: 'Ex: Baisse de tension depuis 15 min, vers la pharmacie...',
+          hintText: 'Ex: Baisse de tension vers la pharmacie...',
           hintStyle: TS.w400.size(13.sf).col(AppTheme.ash),
           filled: true,
-          fillColor: AppTheme.surfaceTint,
+          fillColor: AppTheme.neutralSurface,
           contentPadding: EdgeInsets.symmetric(
-            horizontal: 14.sx,
-            vertical: 12.sy,
+            horizontal: 16.sx,
+            vertical: 13.sy,
           ),
           border: OutlineInputBorder(
-            borderRadius: 12.autoCircular,
-            borderSide: const BorderSide(color: AppTheme.line),
+            borderRadius: 18.autoCircular,
+            borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: 12.autoCircular,
-            borderSide: const BorderSide(color: AppTheme.line),
+            borderRadius: 18.autoCircular,
+            borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: 12.autoCircular,
-            borderSide: const BorderSide(color: AppTheme.forestGreen),
+            borderRadius: 18.autoCircular,
+            borderSide: const BorderSide(color: AppTheme.inkBlack, width: 1.2),
           ),
         ),
       ),
-      18.autoGap,
-      'Publier le signalement'
-          .styledText(TS.w600.size(14.sf).col(AppTheme.inkBlack))
+      22.autoGap,
+      'Signaler une coupure'
+          .styledText(TS.w700.size(15.sf).col(white))
           .center()
-          .withPadding(vertical: 14.sy)
+          .withPadding(vertical: 16.sy)
           .container(
-            color: AppTheme.mintGreen,
-            borderRadius: 16.autoCircular,
+            color: AppTheme.alertRed,
+            borderRadius: 100.autoCircular,
             boxShadow: [
               BoxShadow(
-                color: AppTheme.forestGreen.withValues(alpha: 0.16),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+                color: AppTheme.alertRed.withValues(alpha: 0.28),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           )
@@ -173,15 +186,13 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
   }
 }
 
-class _TypeOptionCard extends StatelessWidget {
-  final String icon;
+class _TypeOption extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool selected;
   final VoidCallback onTap;
 
-  const _TypeOptionCard({
-    required this.icon,
+  const _TypeOption({
     required this.title,
     required this.subtitle,
     required this.selected,
@@ -190,23 +201,19 @@ class _TypeOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? white : AppTheme.forestGreen;
-    final subFg = selected ? white.withValues(alpha: 0.78) : AppTheme.slate;
+    final fg = selected ? white : AppTheme.inkBlack;
+    final subFg = selected ? white.withValues(alpha: 0.72) : AppTheme.ash;
 
     return [
-          Svg(icon, size: 20.sf, color: fg),
-          4.autoGap,
-          title.styledText(TS.w600.size(12.sf).col(fg)),
-          subtitle.styledText(TS.w400.size(10.sf).col(subFg)),
+          title.styledText(TS.w700.size(14.sf).col(fg)),
+          2.autoGap,
+          subtitle.styledText(TS.w400.size(11.sf).col(subFg)),
         ]
         .column(mainAxisSize: .min, crossAxisAlignment: .center)
-        .withPadding(vertical: 12.sy, horizontal: 10.sx)
+        .withPadding(vertical: 16.sy, horizontal: 12.sx)
         .fastBox(
-          color: selected ? AppTheme.forestGreen : AppTheme.surfaceTint,
-          borderRadius: 12.autoCircular,
-          border: Border.all(
-            color: selected ? AppTheme.forestGreen : AppTheme.line,
-          ),
+          color: selected ? AppTheme.inkBlack : AppTheme.neutralSurface,
+          borderRadius: 22.autoCircular,
         )
         .onTap(onTap)
         .fastPressable();

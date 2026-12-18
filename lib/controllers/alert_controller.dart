@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_reactive/flutter_reactive.dart';
 
+import '../models/toast_data.dart';
 import '../stores/alert_store.dart';
 
 class AlertController extends ReactiveDependency {
@@ -18,30 +19,60 @@ class AlertController extends ReactiveDependency {
       _store.alertsEnabled.toggle();
     }
     _store.persist();
-    showToast(
-      _store.alertsEnabled.value
-          ? 'Alertes activées pour votre zone.'
-          : 'Alertes mises en pause.',
-    );
+    if (_store.alertsEnabled.value) {
+      showSuccess('Alertes activées pour votre zone.');
+    } else {
+      showInfo('Alertes mises en pause.');
+    }
   }
 
   void setThreshold(int threshold) {
     _store.alertThreshold.set(threshold);
     _store.persist();
-    showToast('Seuil mis à jour : $threshold ${threshold > 1 ? 'voisins' : 'voisin'}.');
+    showInfo(
+      'Seuil mis à jour : $threshold ${threshold > 1 ? 'voisins' : 'voisin'}.',
+    );
   }
 
-  void showToast(String message) {
+  void showToast(
+    String message, {
+    ToastType type = ToastType.info,
+    ToastPosition position = ToastPosition.top,
+    Duration duration = const Duration(milliseconds: 2800),
+  }) {
     _toastTimer?.cancel();
-    _store.toastMessage.set(message);
-    _toastTimer = Timer(const Duration(milliseconds: 2800), () {
-      _store.toastMessage.set(null);
+    _store.toast.set(
+      ToastData(message: message, type: type, position: position),
+    );
+    _toastTimer = Timer(duration, () {
+      _store.toast.set(null);
     });
+  }
+
+  void showSuccess(
+    String message, {
+    ToastPosition position = ToastPosition.top,
+  }) {
+    showToast(message, type: ToastType.success, position: position);
+  }
+
+  void showError(
+    String message, {
+    ToastPosition position = ToastPosition.top,
+  }) {
+    showToast(message, type: ToastType.error, position: position);
+  }
+
+  void showInfo(
+    String message, {
+    ToastPosition position = ToastPosition.top,
+  }) {
+    showToast(message, type: ToastType.info, position: position);
   }
 
   void dismissToast() {
     _toastTimer?.cancel();
-    _store.toastMessage.set(null);
+    _store.toast.set(null);
   }
 
   @override

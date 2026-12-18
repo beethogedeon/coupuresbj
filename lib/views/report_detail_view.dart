@@ -4,6 +4,7 @@ import 'package:coupurebj/models/outage_report.dart';
 import 'package:coupurebj/stores/outage_store.dart';
 import 'package:coupurebj/widgets/app_toast.dart';
 import 'package:coupurebj/widgets/status_badge.dart';
+import 'package:flutter_map/flutter_map.dart';
 
 class ReportDetailView extends StatelessWidget {
   final int reportId;
@@ -28,100 +29,139 @@ class ReportDetailView extends StatelessWidget {
             }
 
             return [
-              _DetailBanner(item: item),
+              _DetailHeroMap(item: item),
               _DetailContent(item: item)
                   .scrollable(
                     padding: EdgeInsets.symmetric(
                       horizontal: 20.sx,
-                      vertical: 16.sy,
+                      vertical: 14.sy,
                     ),
                   )
                   .expanded(),
               _DetailActions(item: item, controller: controller),
             ].column(crossAxisAlignment: .stretch);
           }),
-          const AppToast().positioned(
-            top: context.padding.top + 12.sy,
-            left: 20.sx,
-            right: 20.sx,
-          ),
+          const AppToast().positionedFill(),
         ],
       ),
     );
   }
 }
 
-class _DetailBanner extends StatelessWidget {
+class _DetailHeroMap extends StatelessWidget {
   final OutageReport item;
 
-  const _DetailBanner({required this.item});
+  const _DetailHeroMap({required this.item});
 
   @override
   Widget build(BuildContext context) {
+    final safeTop = context.padding.top;
+
     return [
-          [
-            [
-                  Svg('chevron_left', size: 16.sf, color: AppTheme.forestGreen),
-                  'Retour'.styledText(
-                    TS.w500.size(12.sf).col(AppTheme.forestGreen),
+      Stack(
+        children: [
+          FlutterMap(
+            options: MapOptions(
+              initialCenter: item.location,
+              initialZoom: 14.2,
+              interactionOptions: const InteractionOptions(
+                flags: InteractiveFlag.none,
+              ),
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'bj.coupure.app',
+              ),
+              MarkerLayer(
+                markers: [
+                  Marker(
+                    point: item.location,
+                    width: 44.sr,
+                    height: 44.sr,
+                    child: Svg(item.svgIcon, size: 18.sf, color: white)
+                        .center()
+                        .container(
+                          color: item.isResolved
+                              ? AppTheme.emeraldDot
+                              : (item.type == OutageType.eau
+                                  ? AppTheme.waterBlue
+                                  : AppTheme.electricAmber),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: white, width: 2.5),
+                        ),
                   ),
-                ]
-                .row(mainAxisSize: .min, spacing: 4.sx, crossAxisAlignment: .center)
-                .withPadding(horizontal: 10.sx, vertical: 7.sy)
-                .container(
-                  color: white,
-                  borderRadius: 12.autoCircular,
-                  border: Border.all(color: AppTheme.line),
-                )
-                .onTap(() => context.back())
-                .fastPressable(),
-            StatusBadge.fromStatus(item.status),
-          ].row(mainAxisAlignment: .spaceBetween, crossAxisAlignment: .center),
-          14.autoGap,
-          [
-            Svg(item.svgIcon, size: 18.sf, color: white)
-                .center()
-                .container(
-                  width: 40.sr,
-                  height: 40.sr,
-                  color: AppTheme.forestGreen,
-                  borderRadius: 12.autoCircular,
+                ],
+              ),
+            ],
+          ).sized(height: 155.sy + safeTop),
+          shrink
+              .container(
+                height: 60.sy,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [white.withValues(alpha: 0.0), white],
                 ),
+              )
+              .positioned(left: 0, right: 0, bottom: 0),
+          Svg('chevron_left', size: 18.sf, color: AppTheme.inkBlack)
+              .center()
+              .container(
+                width: 40.sr,
+                height: 40.sr,
+                color: white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: black.withValues(alpha: 0.12),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              )
+              .onTap(() => context.back())
+              .fastPressable()
+              .positioned(top: safeTop + 10.sy, left: 16.sx),
+          StatusBadge.fromStatus(item.status)
+              .withPadding(horizontal: 12.sx, vertical: 7.sy)
+              .container(
+                color: white,
+                borderRadius: 100.autoCircular,
+                boxShadow: [
+                  BoxShadow(
+                    color: black.withValues(alpha: 0.1),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              )
+              .positioned(top: safeTop + 12.sy, right: 16.sx),
+        ],
+      ),
+      [
             [
-              [
-                item.zone
-                    .styledText(
-                      TS.w700.size(17.sf).col(AppTheme.forestGreen),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                    .flexible(),
-                if (item.isMine)
-                  'Vous'
-                      .styledText(TS.w500.size(9.sf).col(white))
-                      .withPadding(horizontal: 6.sx, vertical: 2.sy)
-                      .container(
-                        color: AppTheme.forestGreen,
-                        borderRadius: 4.autoCircular,
-                      ),
-              ].row(spacing: 6.sx, crossAxisAlignment: .center),
-              3.autoGap,
-              "${item.typeLabel} • Aujourd'hui à ${item.exactTime} (${item.timeAgo})"
-                  .styledText(TS.w400.size(12.sf).col(AppTheme.slate)),
-            ].column(crossAxisAlignment: .start).expanded(),
-          ].row(spacing: 12.sx, crossAxisAlignment: .center),
-        ]
-        .column(crossAxisAlignment: .stretch)
-        .withPadding(
-          top: context.padding.top + 12.sy,
-          left: 20.sx,
-          right: 20.sx,
-          bottom: 16.sy,
-        )
-        .container(
-          color: AppTheme.surfaceTint,
-          border: const Border(bottom: BorderSide(color: AppTheme.line)),
-        );
+              item.zone
+                  .styledText(
+                    TS.w700.size(20.sf).col(AppTheme.inkBlack),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                  .flexible(),
+              if (item.isMine)
+                '• Vous'.styledText(TS.w500.size(12.sf).col(AppTheme.ash)),
+            ].row(spacing: 8.sx, crossAxisAlignment: .center),
+            3.autoGap,
+            "${item.typeLabel} (${item.providerLabel}) • Aujourd'hui à ${item.exactTime} (${item.timeAgo})"
+                .styledText(TS.w400.size(12.sf).col(AppTheme.slate)),
+          ]
+          .column(crossAxisAlignment: .start)
+          .withPadding(horizontal: 20.sx, bottom: 12.sy)
+          .container(
+            color: white,
+            border: const Border(bottom: BorderSide(color: Color(0xFFECEEF1))),
+          ),
+    ].column(crossAxisAlignment: .stretch);
   }
 }
 
@@ -134,7 +174,7 @@ class _DetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final events = <Widget>[
       _TimelineStep(
-        dotColor: AppTheme.forestGreen,
+        dotColor: AppTheme.inkBlack,
         title: item.isMine
             ? 'Vous avez signalé la coupure'
             : 'Un habitant a signalé la coupure',
@@ -170,37 +210,38 @@ class _DetailContent extends StatelessWidget {
               'PRÉCISION'.styledText(
                 TS.w600.size(10.sf).col(AppTheme.ash).spaceLetter(0.8),
               ),
-              3.autoGap,
+              4.autoGap,
               item.note.styledText(
-                TS.w400.size(13.sf).col(AppTheme.forestGreen).withHeight(1.5),
+                TS.w400.size(13.sf).col(AppTheme.inkBlack).withHeight(1.5),
               ),
             ]
             .column(crossAxisAlignment: .start)
-            .withPadding(left: 12.sx, vertical: 2.sy)
+            .withPadding(all: 14.sr)
             .container(
-              border: const Border(
-                left: BorderSide(color: AppTheme.forestGreen, width: 2),
+              color: AppTheme.neutralSurface,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(22.sr),
+                topRight: Radius.circular(22.sr),
+                bottomRight: Radius.circular(22.sr),
+                bottomLeft: Radius.circular(6.sr),
               ),
             )
             .fastFadeIn(),
         18.autoGap,
-        shrink.container(height: 1, color: AppTheme.line),
-        18.autoGap,
       ],
       "CE QUI S'EST PASSÉ".styledText(
-        TS.w600.size(12.sf).col(AppTheme.slate).spaceLetter(0.8),
+        TS.w700.size(12.sf).col(AppTheme.slate).spaceLetter(0.8),
       ),
       16.autoGap,
-      Stack(
-        children: [
-          shrink
-              .container(width: 1, color: AppTheme.line)
-              .positioned(left: 5.sr, top: 8.sy, bottom: 8.sy),
-          events
-              .column(crossAxisAlignment: .stretch, spacing: 18.sy)
-              .fastFadeIn(delay: 60.ms),
-        ],
-      ),
+      events
+          .column(crossAxisAlignment: .stretch, spacing: 16.sy)
+          .withPadding(left: 14.sx)
+          .container(
+            border: const Border(
+              left: BorderSide(color: AppTheme.line, width: 2),
+            ),
+          )
+          .fastFadeIn(delay: 60.ms),
     ].column(crossAxisAlignment: .stretch);
   }
 }
@@ -221,23 +262,12 @@ class _TimelineStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return [
-      shrink
-          .container(
-            width: 11.sr,
-            height: 11.sr,
-            color: dotColor,
-            shape: BoxShape.circle,
-            border: Border.all(color: white, width: 2),
-          )
-          .withPadding(top: 3.sy),
-      [
-        title.styledText(
-          TS.w500.size(13.sf).col(titleColor ?? AppTheme.forestGreen),
-        ),
-        2.autoGap,
-        subtitle.styledText(TS.w400.size(11.sf).col(AppTheme.ash)),
-      ].column(crossAxisAlignment: .start).expanded(),
-    ].row(spacing: 12.sx, crossAxisAlignment: .start);
+      title.styledText(
+        TS.w600.size(13.sf).col(titleColor ?? AppTheme.inkBlack),
+      ),
+      2.autoGap,
+      subtitle.styledText(TS.w400.size(11.sf).col(AppTheme.ash)),
+    ].column(crossAxisAlignment: .start);
   }
 }
 
@@ -258,26 +288,23 @@ class _DetailActions extends StatelessWidget {
           "C'est votre signalement. Où en est la situation ?"
               .styledText(TS.w400.size(11.sf).col(AppTheme.slate))
               .center(),
-          [
-                Svg('check', size: 16.sf, color: white),
-                item.restoredWord.styledText(TS.w600.size(13.sf).col(white)),
-              ]
-              .row(mainAxisAlignment: .center, spacing: 8.sx)
-              .withPadding(vertical: 13.sy)
+          item.restoredWord
+              .styledText(TS.w600.size(14.sf).col(white))
+              .center()
+              .withPadding(vertical: 15.sy)
               .fastBox(
-                color: AppTheme.forestGreen,
-                borderRadius: 16.autoCircular,
+                color: AppTheme.inkBlack,
+                borderRadius: 100.autoCircular,
               )
               .onTap(() => controller.markResolved(item.id))
               .fastPressable(),
           item.stillCutWord
-              .styledText(TS.w500.size(13.sf).col(AppTheme.forestGreen))
+              .styledText(TS.w600.size(13.sf).col(AppTheme.inkBlack))
               .center()
-              .withPadding(vertical: 11.sy)
+              .withPadding(vertical: 12.sy)
               .fastBox(
-                color: AppTheme.surfaceTint,
-                borderRadius: 16.autoCircular,
-                border: Border.all(color: AppTheme.line),
+                color: const Color(0xFFF3F4F6),
+                borderRadius: 100.autoCircular,
               )
               .onTap(controller.keepOngoing)
               .fastPressable(),
@@ -288,13 +315,12 @@ class _DetailActions extends StatelessWidget {
               .styledText(TS.w500.size(11.sf).col(AppTheme.emerald))
               .center(),
           "Signaler que c'est encore coupé"
-              .styledText(TS.w600.size(13.sf).col(AppTheme.forestGreen))
+              .styledText(TS.w600.size(13.sf).col(AppTheme.inkBlack))
               .center()
               .withPadding(vertical: 13.sy)
               .fastBox(
-                color: AppTheme.surfaceTint,
-                borderRadius: 16.autoCircular,
-                border: Border.all(color: AppTheme.line),
+                color: const Color(0xFFF3F4F6),
+                borderRadius: 100.autoCircular,
               )
               .onTap(() => controller.reopenReport(item.id))
               .fastPressable(),
@@ -305,18 +331,15 @@ class _DetailActions extends StatelessWidget {
         'Confirmez la situation dans votre secteur :'
             .styledText(TS.w400.size(11.sf).col(AppTheme.slate))
             .center(),
-        [
-              Svg('check', size: 16.sf, color: white),
-              (item.confirmedByMe
-                      ? 'Confirmé : toujours coupé'
-                      : 'Confirmer : toujours coupé')
-                  .styledText(TS.w600.size(13.sf).col(white)),
-            ]
-            .row(mainAxisAlignment: .center, spacing: 8.sx)
-            .withPadding(vertical: 13.sy)
+        (item.confirmedByMe
+                ? 'Confirmé : toujours coupé'
+                : 'Confirmer : toujours coupé')
+            .styledText(TS.w600.size(14.sf).col(white))
+            .center()
+            .withPadding(vertical: 15.sy)
             .fastBox(
-              color: AppTheme.forestGreen,
-              borderRadius: 16.autoCircular,
+              color: item.confirmedByMe ? AppTheme.inkBlack : AppTheme.alertRed,
+              borderRadius: 100.autoCircular,
             )
             .onTap(() => controller.toggleConfirm(item.id))
             .fastPressable(),
@@ -327,20 +350,20 @@ class _DetailActions extends StatelessWidget {
               (item.disputedByMe ? TS.w600 : TS.w500)
                   .size(13.sf)
                   .col(
-                    item.disputedByMe ? AppTheme.emerald : AppTheme.forestGreen,
+                    item.disputedByMe ? AppTheme.emerald : AppTheme.inkBlack,
                   ),
             )
             .center()
-            .withPadding(vertical: 11.sy)
+            .withPadding(vertical: 12.sy)
             .fastBox(
               color: item.disputedByMe
                   ? AppTheme.emeraldBg
-                  : AppTheme.surfaceTint,
-              borderRadius: 16.autoCircular,
+                  : const Color(0xFFF3F4F6),
+              borderRadius: 100.autoCircular,
               border: Border.all(
                 color: item.disputedByMe
                     ? AppTheme.emeraldDot
-                    : AppTheme.line,
+                    : transparent,
               ),
             )
             .onTap(() => controller.toggleDispute(item.id))
@@ -357,7 +380,7 @@ class _DetailActions extends StatelessWidget {
         )
         .container(
           color: white,
-          border: const Border(top: BorderSide(color: AppTheme.line)),
+          border: const Border(top: BorderSide(color: Color(0xFFECEEF1))),
         );
   }
 }

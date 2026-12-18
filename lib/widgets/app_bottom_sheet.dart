@@ -5,7 +5,6 @@ class AppBottomSheet extends StatelessWidget {
   final String? subtitle;
   final Widget child;
   final bool showCloseButton;
-  final EdgeInsetsGeometry? contentPadding;
 
   const AppBottomSheet({
     super.key,
@@ -13,7 +12,6 @@ class AppBottomSheet extends StatelessWidget {
     this.subtitle,
     required this.child,
     this.showCloseButton = true,
-    this.contentPadding,
   });
 
   static Future<T?> show<T>(
@@ -46,17 +44,28 @@ class AppBottomSheet extends StatelessWidget {
     final safeBottom = context.padding.bottom;
 
     return [
-          shrink.container(
-            width: 40.sx,
-            height: 4.sy,
-            color: const Color(0xFFD1D5DB),
-            borderRadius: 100.autoCircular,
-          ).center(),
-          16.autoGap,
+          shrink
+              .container(
+                width: 40.sx,
+                height: 4.sy,
+                color: const Color(0xFFD6DAE0),
+                borderRadius: 100.autoCircular,
+              )
+              .center(),
+          14.autoGap,
           [
+            if (showCloseButton)
+              Svg('close', size: 16.sf, color: AppTheme.inkBlack)
+                  .withPadding(all: 8.sr)
+                  .container(
+                    color: const Color(0xFFF3F4F6),
+                    shape: BoxShape.circle,
+                  )
+                  .onTap(() => context.back())
+                  .fastPressable(),
             [
               title.styledText(
-                TS.w700.size(17.sf).col(AppTheme.forestGreen),
+                TS.w700.size(17.sf).col(AppTheme.inkBlack),
               ),
               if (subtitle != null) ...[
                 2.autoGap,
@@ -65,16 +74,7 @@ class AppBottomSheet extends StatelessWidget {
                 ),
               ],
             ].column(crossAxisAlignment: .start).expanded(),
-            if (showCloseButton)
-              Svg('close', size: 16.sf, color: AppTheme.slate)
-                  .withPadding(all: 8.sr)
-                  .container(
-                    color: AppTheme.surfaceTint,
-                    shape: BoxShape.circle,
-                  )
-                  .onTap(() => context.back())
-                  .fastPressable(),
-          ].row(crossAxisAlignment: .center, spacing: 12),
+          ].row(crossAxisAlignment: .center, spacing: 12.sx),
           16.autoGap,
           child,
         ]
@@ -88,8 +88,7 @@ class AppBottomSheet extends StatelessWidget {
         .scrollable()
         .container(
           color: white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28.sr)),
-          border: const Border(top: BorderSide(color: AppTheme.line)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30.sr)),
           boxShadow: [
             BoxShadow(
               color: black.withValues(alpha: 0.14),

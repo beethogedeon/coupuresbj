@@ -16,6 +16,7 @@ class AlertsView extends StatelessWidget {
     final outageController = OutageController.instance;
     final alertStore = AlertStore.instance;
     final alertController = AlertController.instance;
+    final safeTop = context.padding.top;
 
     return Rxb(() {
       final zone = outageStore.currentZone.value;
@@ -25,134 +26,110 @@ class AlertsView extends StatelessWidget {
       final contributions = outageStore.myContributions;
 
       return [
-            'Mes alertes'.styledText(
-              TS.w700.size(16.sf).col(AppTheme.forestGreen),
-            ),
-            2.autoGap,
-            'Notifications et suivi de vos signalements'.styledText(
-              TS.w400.size(12.sf).col(AppTheme.slate),
-            ),
-            14.autoGap,
-            [
-                  [
-                    [
-                      Svg('bell', size: 17.sf, color: white)
-                          .center()
-                          .container(
-                            width: 36.sr,
-                            height: 36.sr,
-                            color: AppTheme.forestGreen,
-                            borderRadius: 12.autoCircular,
-                          ),
-                      [
-                        'Alertes pour $zone'.styledText(
-                          TS.w600.size(13.sf).col(AppTheme.forestGreen),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        2.autoGap,
-                        thresholdDesc.styledText(
-                          TS.w400.size(11.sf).col(AppTheme.slate),
-                        ),
-                      ].column(crossAxisAlignment: .start).expanded(),
-                    ].row(spacing: 10.sx, crossAxisAlignment: .center).expanded(),
-                    _AlertToggle(
-                      value: enabled,
-                      onTap: () => alertController.toggleAlerts(),
-                    ),
-                  ].row(
-                    mainAxisAlignment: .spaceBetween,
-                    crossAxisAlignment: .center,
-                    spacing: 10.sx,
-                  ),
-                  14.autoGap,
-                  shrink.container(
-                    height: 1,
-                    color: AppTheme.line.withValues(alpha: 0.7),
-                  ),
-                  12.autoGap,
-                  [
-                    "Seuil d'alerte".styledText(
-                      TS.w500.size(11.sf).col(AppTheme.slate),
-                    ),
-                    [1, 3, 5]
-                        .map(
-                          (count) => _ThresholdChip(
-                            count: count,
-                            selected: threshold == count,
-                            onTap: () => alertController.setThreshold(count),
-                          ),
-                        )
-                        .toList()
-                        .row(spacing: 6.sx),
-                  ].row(
-                    mainAxisAlignment: .spaceBetween,
-                    crossAxisAlignment: .center,
-                  ),
-                ]
-                .column(crossAxisAlignment: .stretch)
-                .withPadding(all: 16.sr)
-                .container(
-                  color: white,
-                  borderRadius: 16.autoCircular,
-                  border: Border.all(color: AppTheme.line),
-                ),
-            16.autoGap,
-            [
-              'VOS CONTRIBUTIONS RÉCENTES'.styledText(
-                TS.w600.size(12.sf).col(AppTheme.slate).spaceLetter(0.7),
-              ),
-              '${contributions.length}'
-                  .styledText(TS.w600.size(11.sf).col(AppTheme.forestGreen))
-                  .withPadding(horizontal: 8.sx, vertical: 2.sy)
-                  .container(
-                    color: white,
-                    borderRadius: 6.autoCircular,
-                    border: Border.all(color: AppTheme.line),
-                  ),
-            ].row(mainAxisAlignment: .spaceBetween, crossAxisAlignment: .center),
-            10.autoGap,
-            if (contributions.isEmpty)
+        'Mes alertes'.styledText(TS.w700.size(22.sf).col(AppTheme.inkBlack)),
+        2.autoGap,
+        'Notifications et suivi de vos signalements'.styledText(
+          TS.w400.size(12.sf).col(AppTheme.slate),
+        ),
+        18.autoGap,
+        [
               [
-                    "Aucune contribution aujourd'hui".styledText(
-                      TS.w500.size(13.sf).col(AppTheme.forestGreen),
+                [
+                  'Alertes pour $zone'.styledText(
+                    TS.w700.size(14.sf).col(AppTheme.inkBlack),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  3.autoGap,
+                  thresholdDesc.styledText(
+                    TS.w400.size(12.sf).col(AppTheme.slate),
+                  ),
+                ].column(crossAxisAlignment: .start).expanded(),
+                _AlertToggle(
+                  value: enabled,
+                  onTap: () => alertController.toggleAlerts(),
+                ),
+              ].row(
+                mainAxisAlignment: .spaceBetween,
+                crossAxisAlignment: .center,
+                spacing: 12.sx,
+              ),
+              14.autoGap,
+              shrink.container(height: 1, color: AppTheme.line),
+              12.autoGap,
+              [
+                "Seuil d'alerte".styledText(
+                  TS.w500.size(12.sf).col(AppTheme.slate),
+                ),
+                [1, 3, 5]
+                    .map(
+                      (count) => _ThresholdPill(
+                        count: count,
+                        selected: threshold == count,
+                        onTap: () => alertController.setThreshold(count),
+                      ),
+                    )
+                    .toList()
+                    .row(spacing: 6.sx),
+              ].row(
+                mainAxisAlignment: .spaceBetween,
+                crossAxisAlignment: .center,
+              ),
+            ]
+            .column(crossAxisAlignment: .stretch)
+            .withPadding(all: 16.sr)
+            .container(
+              color: white,
+              borderRadius: 24.autoCircular,
+              border: Border.all(color: AppTheme.line),
+            ),
+        22.autoGap,
+        [
+          'Vos contributions'.styledText(
+            TS.w700.size(15.sf).col(AppTheme.inkBlack),
+          ),
+          '${contributions.length}'.styledText(
+            TS.w600.size(12.sf).col(AppTheme.ash),
+          ),
+        ].row(mainAxisAlignment: .spaceBetween, crossAxisAlignment: .center),
+        10.autoGap,
+        if (contributions.isEmpty)
+          [
+                "Aucune contribution aujourd'hui".styledText(
+                  TS.w600.size(13.sf).col(AppTheme.inkBlack),
+                  align: TextAlign.center,
+                ),
+                4.autoGap,
+                'Signalez ou confirmez une coupure pour la suivre ici.'
+                    .styledText(
+                      TS.w400.size(11.sf).col(AppTheme.ash),
                       align: TextAlign.center,
                     ),
-                    4.autoGap,
-                    'Signalez ou confirmez une coupure pour suivre son évolution ici.'
-                        .styledText(
-                          TS.w400.size(11.sf).col(AppTheme.ash),
-                          align: TextAlign.center,
-                        ),
-                  ]
-                  .column(mainAxisSize: .min)
-                  .withPadding(all: 20.sr)
-                  .container(
-                    color: white,
-                    borderRadius: 16.autoCircular,
-                    border: Border.all(color: AppTheme.line),
-                  )
-            else
-              ...contributions.mapIndexed((i, item) {
-                return _ContributionCard(
-                  item: item,
-                  onTap: () =>
-                      context.goTo(ReportDetailView(reportId: item.id)),
-                  onResolveTap: () => outageController.markResolved(item.id),
-                )
-                    .fastSlideIn(
-                      direction: FastSlideDirection.fromBottom,
-                      distance: 0.06,
-                      delay: (i * 40).ms,
-                      duration: 240.ms,
-                    )
-                    .withPadding(bottom: 10.sy);
-              }),
-          ]
+              ]
+              .column(mainAxisSize: .min)
+              .withPadding(all: 20.sr)
+              .container(
+                color: AppTheme.neutralSurface,
+                borderRadius: 22.autoCircular,
+              )
+        else
+          ...contributions.map(
+            (item) => _ContributionCard(
+              item: item,
+              onTap: () => context.goTo(ReportDetailView(reportId: item.id)),
+              onResolveTap: () => outageController.markResolved(item.id),
+            ).withPadding(bottom: 10.sy),
+          ),
+      ]
           .column(crossAxisAlignment: .stretch)
-          .withPadding(horizontal: 16.sx, top: 14.sy, bottom: 24.sy)
+          .withPadding(
+            top: safeTop + 14.sy,
+            left: 16.sx,
+            right: 16.sx,
+            bottom: 108.sy,
+          )
           .scrollable()
-          .container(color: AppTheme.surfaceTint);
+          .container(color: white);
     });
   }
 }
@@ -175,21 +152,21 @@ class _AlertToggle extends StatelessWidget {
         .align(value ? Alignment.centerRight : Alignment.centerLeft)
         .withPadding(all: 3.sr)
         .fastBox(
-          width: 42.sx,
+          width: 44.sx,
           height: 24.sy,
-          color: value ? AppTheme.forestGreen : const Color(0xFFE5E7EB),
+          color: value ? AppTheme.inkBlack : const Color(0xFFE5E7EB),
           borderRadius: 100.autoCircular,
         )
         .onTap(onTap);
   }
 }
 
-class _ThresholdChip extends StatelessWidget {
+class _ThresholdPill extends StatelessWidget {
   final int count;
   final bool selected;
   final VoidCallback onTap;
 
-  const _ThresholdChip({
+  const _ThresholdPill({
     required this.count,
     required this.selected,
     required this.onTap,
@@ -201,15 +178,12 @@ class _ThresholdChip extends StatelessWidget {
         .styledText(
           (selected ? TS.w600 : TS.w500)
               .size(11.sf)
-              .col(selected ? white : AppTheme.slate),
+              .col(selected ? white : AppTheme.inkBlack),
         )
-        .withPadding(horizontal: 10.sx, vertical: 5.sy)
+        .withPadding(horizontal: 11.sx, vertical: 6.sy)
         .fastBox(
-          color: selected ? AppTheme.forestGreen : AppTheme.surfaceTint,
-          borderRadius: 8.autoCircular,
-          border: Border.all(
-            color: selected ? AppTheme.forestGreen : AppTheme.line,
-          ),
+          color: selected ? AppTheme.inkBlack : AppTheme.neutralSurface,
+          borderRadius: 100.autoCircular,
         )
         .onTap(onTap)
         .fastPressable();
@@ -232,40 +206,27 @@ class _ContributionCard extends StatelessWidget {
     return [
           [
             [
-              Svg(item.svgIcon, size: 15.sf, color: white)
-                  .center()
-                  .container(
-                    width: 34.sr,
-                    height: 34.sr,
-                    color: AppTheme.forestGreen,
-                    borderRadius: 12.autoCircular,
+              item.zone.styledText(
+                TS.w700.size(14.sf).col(AppTheme.inkBlack),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              3.autoGap,
+              '${item.typeLabel} • ${item.isMine ? 'Signalé par vous' : 'Confirmé par vous'} • ${item.timeAgo}'
+                  .styledText(
+                    TS.w400.size(11.sf).col(AppTheme.ash),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-              [
-                item.zone.styledText(
-                  TS.w600.size(13.sf).col(AppTheme.forestGreen),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                2.autoGap,
-                '${item.typeLabel} • ${item.isMine ? 'Signalé par vous' : 'Confirmé par vous'} • ${item.timeAgo}'
-                    .styledText(
-                      TS.w400.size(11.sf).col(AppTheme.ash),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-              ].column(crossAxisAlignment: .start).expanded(),
-            ].row(spacing: 10.sx, crossAxisAlignment: .center).expanded(),
+            ].column(crossAxisAlignment: .start).expanded(),
             StatusBadge.fromStatus(item.status),
           ].row(
             mainAxisAlignment: .spaceBetween,
-            crossAxisAlignment: .center,
+            crossAxisAlignment: .start,
             spacing: 8.sx,
           ),
           10.autoGap,
-          shrink.container(
-            height: 1,
-            color: AppTheme.line.withValues(alpha: 0.6),
-          ),
+          shrink.container(height: 1, color: AppTheme.line),
           8.autoGap,
           [
             '${item.confirmations} confirmation(s)'.styledText(
@@ -273,22 +234,21 @@ class _ContributionCard extends StatelessWidget {
             ),
             if (item.isMine && item.isOngoing)
               'Marquer résolu'
-                  .styledText(TS.w500.size(11.sf).col(AppTheme.forestGreen))
-                  .withPadding(horizontal: 10.sx, vertical: 5.sy)
+                  .styledText(TS.w600.size(11.sf).col(AppTheme.inkBlack))
+                  .withPadding(horizontal: 12.sx, vertical: 6.sy)
                   .container(
-                    color: AppTheme.surfaceTint,
-                    borderRadius: 8.autoCircular,
-                    border: Border.all(color: AppTheme.line),
+                    color: AppTheme.neutralSurface,
+                    borderRadius: 100.autoCircular,
                   )
                   .onTap(onResolveTap)
                   .fastPressable(),
           ].row(mainAxisAlignment: .spaceBetween, crossAxisAlignment: .center),
         ]
         .column(crossAxisAlignment: .stretch)
-        .withPadding(all: 14.sr)
+        .withPadding(all: 16.sr)
         .container(
           color: white,
-          borderRadius: 16.autoCircular,
+          borderRadius: 24.autoCircular,
           border: Border.all(color: AppTheme.line),
         )
         .onTap(onTap);

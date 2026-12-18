@@ -6,15 +6,32 @@ abstract final class AppTheme {
   static const Color forestGreen = Color(0xFF37855E);
   static const Color mintGreen = Color(0xFF75D481);
   static const Color alertRed = Color(0xFFE63946);
-  static const Color inkBlack = Color(0xFF0B1F14);
+  static const Color inkBlack = Color(0xFF111315);
 
   static const Color surface = Color.fromARGB(255, 255, 255, 255);
   static const Color surfaceTint = Color(0xFFF3F8F4);
-  static const Color line = Color(0xFFD9E6DC);
-  static const Color slate = Color(0xFF425C4D);
-  static const Color ash = Color(0xFF7A9484);
+  static const Color neutralSurface = Color(0xFFF4F5F7);
+  static const Color line = Color(0xFFE6E9EE);
+  static const Color slate = Color(0xFF525E66);
+  static const Color ash = Color(0xFF8C969E);
+
+  // Vibrant modern accents
+  static const Color electricAmber = Color(0xFFF59E0B);
+  static const Color electricAmberBg = Color(0xFFFEF3C7);
+  static const Color electricOrange = Color(0xFFEA580C);
+
+  static const Color waterBlue = Color(0xFF0EA5E9);
+  static const Color waterBlueBg = Color(0xFFE0F2FE);
+  static const Color waterIndigo = Color(0xFF2563EB);
+
+  static const Color accentViolet = Color(0xFF6D28D9);
+  static const Color accentVioletBg = Color(0xFFEDE9FE);
+
+  static const Color streakCrimson = Color(0xFF9F1239);
+  static const Color streakCrimsonBg = Color(0xFFFFE4E6);
+
   static const Color emerald = Color(0xFF047857);
-  static const Color emeraldDot = Color(0xFF059669);
+  static const Color emeraldDot = Color(0xFF10B981);
   static const Color emeraldBg = Color(0xFFECFDF5);
   static const Color emeraldBorder = Color(0xFFA7F3D0);
   static const Color alertBg = Color(0xFFFEF2F2);

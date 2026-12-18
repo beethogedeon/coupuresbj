@@ -1,5 +1,6 @@
 import 'package:flutter_reactive/flutter_reactive.dart';
 
+import '../models/toast_data.dart';
 import '../services/storage_service.dart';
 
 class AlertStore extends ReactiveDependency {
@@ -10,7 +11,7 @@ class AlertStore extends ReactiveDependency {
 
   final alertsEnabled = true.rx;
   final alertThreshold = 3.rx;
-  final toastMessage = ReactiveN<String>(null, false);
+  final toast = ReactiveN<ToastData>(null, false);
 
   @override
   void onCreate() {

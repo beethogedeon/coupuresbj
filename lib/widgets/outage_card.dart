@@ -19,110 +19,68 @@ class OutageCard extends StatelessWidget {
     return [
           [
             [
-              Svg(report.svgIcon, size: 16.sf, color: white)
-                  .center()
-                  .container(
-                    width: 36.sr,
-                    height: 36.sr,
-                    color: AppTheme.forestGreen,
-                    borderRadius: 12.autoCircular,
-                  ),
-              [
-                [
-                  report.zone
-                      .styledText(
-                        TS.w600.size(13.sf).col(AppTheme.forestGreen),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      )
-                      .flexible(),
-                  if (report.isMine)
-                    'Vous'
-                        .styledText(TS.w500.size(9.sf).col(white))
-                        .withPadding(horizontal: 6.sx, vertical: 2.sy)
-                        .container(
-                          color: AppTheme.forestGreen,
-                          borderRadius: 4.autoCircular,
-                        ),
-                ].row(spacing: 6.sx, crossAxisAlignment: .center),
-                2.autoGap,
-                [
-                  report.typeLabel.styledText(
-                    TS.w500.size(11.sf).col(AppTheme.slate),
-                  ),
-                  '•'.styledText(TS.w400.size(11.sf).col(AppTheme.ash)),
-                  StatusBadge.fromStatus(report.status),
-                ].row(spacing: 6.sx, crossAxisAlignment: .center),
-              ].column(crossAxisAlignment: .start).expanded(),
-            ].row(spacing: 10.sx, crossAxisAlignment: .center).expanded(),
+              report.zone
+                  .styledText(
+                    TS.w700.size(13.sf).col(AppTheme.inkBlack),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                  .flexible(),
+              if (report.isMine)
+                '• Vous'.styledText(TS.w500.size(11.sf).col(AppTheme.ash)),
+            ].row(spacing: 5.sx, crossAxisAlignment: .center).expanded(),
             report.timeAgo.styledText(TS.w400.size(11.sf).col(AppTheme.ash)),
           ].row(
             mainAxisAlignment: .spaceBetween,
-            crossAxisAlignment: .start,
+            crossAxisAlignment: .center,
             spacing: 8.sx,
           ),
+          3.autoGap,
+          [
+            report.typeLabel.styledText(
+              TS.w500.size(11.sf).col(AppTheme.slate),
+            ),
+            '•'.styledText(TS.w400.size(11.sf).col(AppTheme.ash)),
+            StatusBadge.fromStatus(report.status),
+          ].row(spacing: 5.sx, crossAxisAlignment: .center),
           if (report.note.isNotEmpty) ...[
-            8.autoGap,
+            6.autoGap,
             report.note.styledText(
-              TS.w400.size(12.sf).col(AppTheme.slate).withHeight(1.45),
+              TS.w400.size(12.sf).col(AppTheme.slate).withHeight(1.3),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
-          12.autoGap,
-          shrink.container(
-            height: 1,
-            color: AppTheme.line.withValues(alpha: 0.7),
-          ),
-          10.autoGap,
+          8.autoGap,
           [
-            [
-              shrink.container(
-                width: 6.sr,
-                height: 6.sr,
-                color: AppTheme.alertRed,
-                shape: BoxShape.circle,
-              ),
-              Text.rich(
-                TextSpan(
-                  style: TS.w400.size(11.sf).col(AppTheme.slate),
-                  children: [
-                    const TextSpan(text: 'Confirmé par '),
-                    TextSpan(
-                      text: '${report.confirmations}',
-                      style: TS.w700.size(11.sf).col(AppTheme.forestGreen),
-                    ),
-                    TextSpan(
-                      text: report.confirmations > 1
-                          ? ' personnes'
-                          : ' personne',
-                    ),
-                  ],
-                ),
-              ),
-            ].row(spacing: 6.sx, crossAxisAlignment: .center).expanded(),
-            [
-                  Svg(
-                    'check',
-                    size: 14.sf,
-                    color: report.confirmedByMe ? white : AppTheme.forestGreen,
+            Text.rich(
+              TextSpan(
+                style: TS.w400.size(11.sf).col(AppTheme.ash),
+                children: [
+                  TextSpan(
+                    text: '${report.confirmations}',
+                    style: TS.w700.size(11.sf).col(AppTheme.inkBlack),
                   ),
-                  (report.confirmedByMe ? 'Confirmé' : 'Moi aussi').styledText(
-                    TS.w600
-                        .size(11.sf)
-                        .col(
-                          report.confirmedByMe ? white : AppTheme.forestGreen,
-                        ),
+                  TextSpan(
+                    text: report.confirmations > 1
+                        ? ' confirmations'
+                        : ' confirmation',
                   ),
-                ]
-                .row(mainAxisSize: .min, spacing: 5.sx, crossAxisAlignment: .center)
-                .withPadding(horizontal: 12.sx, vertical: 6.sy)
+                ],
+              ),
+            ).expanded(),
+            (report.confirmedByMe ? 'Confirmé' : 'Moi aussi')
+                .styledText(
+                  TS.w600
+                      .size(11.sf)
+                      .col(report.confirmedByMe ? white : AppTheme.inkBlack),
+                )
+                .withPadding(horizontal: 11.sx, vertical: 5.sy)
                 .fastBox(
-                  color: report.confirmedByMe ? AppTheme.forestGreen : white,
-                  borderRadius: 12.autoCircular,
-                  border: Border.all(
-                    color: report.confirmedByMe
-                        ? AppTheme.forestGreen
-                        : AppTheme.line,
-                  ),
+                  color: report.confirmedByMe
+                      ? AppTheme.inkBlack
+                      : AppTheme.neutralSurface,
+                  borderRadius: 100.autoCircular,
                 )
                 .onTap(onConfirmTap)
                 .fastPressable(),
@@ -133,10 +91,10 @@ class OutageCard extends StatelessWidget {
           ),
         ]
         .column(crossAxisAlignment: .stretch)
-        .withPadding(all: 14.sr)
+        .withPadding(horizontal: 13.sx, vertical: 10.sy)
         .container(
-          color: AppTheme.surfaceTint.withValues(alpha: 0.65),
-          borderRadius: 16.autoCircular,
+          color: white,
+          borderRadius: 18.autoCircular,
           border: Border.all(color: AppTheme.line),
         )
         .onTap(onTap);

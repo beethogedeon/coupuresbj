@@ -6,7 +6,7 @@ enum OutageStatus { ongoing, resolved }
 
 enum OutageFilter { all, electricite, eau }
 
-enum OutageSort { recency, status }
+enum OutageSort { recency, confirmations, status }
 
 class OutageReport {
   final int id;
